@@ -1,1 +1,246 @@
 
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10111b">
+<title>InstaDownloader</title>
+<style>
+:root {
+  --bg:#10111b;
+  --card:#191b29;
+  --text:#ffffff;
+  --muted:#a5a8bb;
+  --accent:#8b5cf6;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px;
+  border-bottom:1px solid #303143;
+}
+.logo {font-size:21px;font-weight:bold}
+.logo span {color:var(--accent)}
+button,select,input {font:inherit}
+button {
+  cursor:pointer;
+  border:0;
+  border-radius:12px;
+  padding:12px 17px;
+}
+.settings {
+  background:var(--card);
+  color:var(--text);
+}
+main {
+  width:min(600px,92%);
+  margin:55px auto;
+  text-align:center;
+}
+h1 {font-size:32px;margin-bottom:12px}
+p {color:var(--muted);line-height:1.8}
+.panel {
+  background:var(--card);
+  padding:22px;
+  border:1px solid #303143;
+  border-radius:20px;
+  margin-top:28px;
+}
+input {
+  width:100%;
+  padding:16px;
+  border:1px solid #42445a;
+  border-radius:12px;
+  background:var(--bg);
+  color:var(--text);
+  outline:none;
+  direction:ltr;
+  text-align:left;
+}
+input:focus {border-color:var(--accent)}
+.primary {
+  width:100%;
+  margin-top:14px;
+  background:var(--accent);
+  color:white;
+  font-weight:bold;
+}
+.qualities {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  margin-top:20px;
+}
+.quality {
+  background:var(--bg);
+  color:var(--text);
+  border:1px solid #42445a;
+  padding:13px 5px;
+}
+.quality.active {
+  border:2px solid var(--accent);
+}
+small {display:block;color:var(--muted);margin-top:7px}
+#message {margin-top:15px;font-size:14px}
+footer {
+  text-align:center;
+  color:var(--muted);
+  padding:25px;
+  font-size:13px;
+}
+#settingsPanel {display:none;text-align:right}
+#settingsPanel select {
+  width:100%;
+  padding:12px;
+  margin:8px 0 16px;
+  border-radius:10px;
+  background:var(--bg);
+  color:var(--text);
+}
+.colorChoices {display:flex;gap:12px;margin:12px 0}
+.colorChoices button {
+  width:35px;height:35px;padding:0;border-radius:50%;
+}
+.light {
+  --bg:#f4f5fa;
+  --card:#ffffff;
+  --text:#171827;
+  --muted:#666b7d;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Insta<span>Downloader</span></div>
+  <button class="settings" onclick="toggleSettings()">⚙️ الإعدادات</button>
+</header>
+
+<main>
+  <h1>حمّل فيديوهاتك بسهولة</h1>
+  <p>أداة بسيطة وسريعة لتنزيل المحتوى الذي تملك حق تنزيله.</p>
+
+  <section class="panel">
+    <h3>🔗 رابط الفيديو</h3>
+    <input id="videoUrl" type="url"
+      placeholder="Paste Instagram URL here">
+
+    <div class="qualities">
+      <button class="quality active" onclick="chooseQuality(this,'480p')">
+        480p <small>مجاني</small>
+      </button>
+      <button class="quality" onclick="chooseQuality(this,'720p')">
+        720p <small>HD</small>
+      </button>
+      <button class="quality" onclick="chooseQuality(this,'1080p')">
+        1080p <small>Full HD</small>
+      </button>
+    </div>
+
+    <button class="primary" onclick="startDownload()">
+      متابعة
+    </button>
+    <div id="message"></div>
+  </section>
+
+  <section class="panel" id="settingsPanel">
+    <h3>⚙️ إعدادات الموقع</h3>
+    <label>لغة الموقع</label>
+    <select id="language" onchange="changeLanguage()">
+      <option value="ar">العربية</option>
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+
+    <label>المظهر</label>
+    <select onchange="changeTheme(this.value)">
+      <option value="dark">داكن</option>
+      <option value="light">فاتح</option>
+    </select>
+
+    <label>لون الموقع</label>
+    <div class="colorChoices">
+      <button style="background:#8b5cf6" onclick="changeColor('#8b5cf6')"></button>
+      <button style="background:#3b82f6" onclick="changeColor('#3b82f6')"></button>
+      <button style="background:#10b981" onclick="changeColor('#10b981')"></button>
+      <button style="background:#ec4899" onclick="changeColor('#ec4899')"></button>
+      <button style="background:#f97316" onclick="changeColor('#f97316')"></button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  InstaDownloader © 2026
+  <p>الخصوصية · شروط الاستخدام</p>
+</footer>
+
+<script>
+let selectedQuality = "480p";
+
+function toggleSettings() {
+  const panel = document.getElementById("settingsPanel");
+  panel.style.display =
+    panel.style.display === "block" ? "none" : "block";
+}
+
+function chooseQuality(button, quality) {
+  document.querySelectorAll(".quality").forEach(b =>
+    b.classList.remove("active")
+  );
+  button.classList.add("active");
+  selectedQuality = quality;
+}
+
+function startDownload() {
+  const url = document.getElementById("videoUrl").value;
+  const message = document.getElementById("message");
+
+  try {
+    const parsed = new URL(url);
+    if (!["instagram.com","www.instagram.com","m.instagram.com"].includes(parsed.hostname)) {
+      throw new Error();
+    }
+  } catch {
+    message.textContent = "يرجى إدخال رابط إنستغرام صحيح.";
+    return;
+  }
+
+  message.textContent =
+    "تم التحقق من الرابط. محرك التنزيل الخلفي لم يتم ربطه بعد.";
+}
+
+function changeColor(color) {
+  document.documentElement.style.setProperty("--accent",color);
+  localStorage.setItem("accent",color);
+}
+
+function changeTheme(theme) {
+  document.body.classList.toggle("light",theme==="light");
+  localStorage.setItem("theme",theme);
+}
+
+function changeLanguage() {
+  const lang = document.getElementById("language").value;
+  localStorage.setItem("language",lang);
+  alert("سيتم تفعيل الترجمة الكاملة في المرحلة القادمة.");
+}
+
+const savedColor = localStorage.getItem("accent");
+if(savedColor) changeColor(savedColor);
+
+const savedTheme = localStorage.getItem("theme");
+if(savedTheme) changeTheme(savedTheme);
+</script>
+</body>
+</html>
